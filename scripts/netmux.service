@@ -1,0 +1,16 @@
+[Unit]
+Description=NetMux Multi-WAN Load Balancer Daemon
+After=network.target NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=netmux daemon
+Restart=always
+RestartSec=5
+
+# O NetMux requer privilégios de root para alterar rotas do kernel
+User=root
+
+[Install]
+WantedBy=multi-user.target

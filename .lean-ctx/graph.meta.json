@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-06-21T16:35:28.257299705+00:00",
+  "git_head": "a0bd64b",
+  "git_dirty": true,
+  "nodes": 14,
+  "edges": 15,
+  "files_indexed": 13,
+  "build_time_ms": 73
+}
