@@ -1,0 +1,9 @@
+[project]
+name = "netmux"
+version = "0.1.0"
+description = "Multi-WAN load balancer for Linux"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+netmux = "netmux.cli:main"
