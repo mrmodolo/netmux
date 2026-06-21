@@ -8,6 +8,9 @@ dependencies = []
 [project.scripts]
 netmux = "netmux.cli:main"
 
+[tool.setuptools.packages.find]
+where = ["."]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"

@@ -25,7 +25,12 @@ def print_report():
 
 def once():
     print_report()
-    reconcile()
+    try:
+        reconcile()
+    except Exception as e:
+        print(f"\nErro ao reconciliar rotas: {e}", file=sys.stderr)
+        print("Certifique-se de executar o netmux com privilégios de superusuário (sudo).", file=sys.stderr)
+        sys.exit(1)
 
 
 def watch():
@@ -47,7 +52,10 @@ RUNNING = True
 
 def handle_reload(_signum, _frame):
     print("NetMux: soft reload")
-    reconcile()
+    try:
+        reconcile()
+    except Exception as e:
+        print(f"Erro ao reconciliar durante o reload: {e}", file=sys.stderr)
 
 
 def handle_stop(_signum, _frame):
@@ -62,8 +70,19 @@ def daemon():
     signal.signal(signal.SIGTERM, handle_stop)
     signal.signal(signal.SIGINT, handle_stop)
 
+    # Verifica permissões de root na inicialização
+    try:
+        import os
+        if hasattr(os, "geteuid") and os.geteuid() != 0:
+            print("Aviso: O daemon pode precisar de privilégios de root (sudo) para alterar rotas.", file=sys.stderr)
+    except Exception:
+        pass
+
     while RUNNING:
-        reconcile()
+        try:
+            reconcile()
+        except Exception as e:
+            print(f"Erro durante a reconciliação do daemon: {e}", file=sys.stderr)
         time.sleep(5)
 
     print("NetMux stopped")

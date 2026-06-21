@@ -11,6 +11,16 @@ class Stabilizer:
     def should_apply(self, new_scores):
         now = time.time()
 
+        if not self.last_scores:
+            self.last_scores = new_scores.copy()
+            self.last_apply = now
+            return True
+
+        if set(self.last_scores.keys()) != set(new_scores.keys()):
+            self.last_scores = new_scores.copy()
+            self.last_apply = now
+            return True
+
         if now - self.last_apply < self.cooldown:
             return False
 
@@ -21,9 +31,9 @@ class Stabilizer:
                 continue
 
             if abs(old - score) >= self.threshold:
-                self.last_scores = new_scores
+                self.last_scores = new_scores.copy()
                 self.last_apply = now
                 return True
 
-        self.last_scores = new_scores
+        self.last_scores = new_scores.copy()
         return False

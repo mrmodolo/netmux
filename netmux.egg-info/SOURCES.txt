@@ -1,5 +1,6 @@
 README.md
 pyproject.toml
+netmux/__main__.py
 netmux/cli.py
 netmux/main.py
 netmux/probe.py
