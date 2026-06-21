@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+WIFI_IF="wlp2s0"
+ETH_IF="enp1s0"
+
+WIFI_TABLE=100
+ETH_TABLE=200
+
+# Executa apenas quando uma interface sobe ou muda de IP
+case "$2" in
+    up|dhcp4-change|connectivity-change|reapply)
+        ;;
+    *)
+        exit 0
+        ;;
+esac
+
+# Obtém IP e gateway atuais
+WIFI_IP=$(ip -4 -o addr show dev "$WIFI_IF" | awk '{print $4}' | cut -d/ -f1)
+ETH_IP=$(ip -4 -o addr show dev "$ETH_IF" | awk '{print $4}' | cut -d/ -f1)
+
+WIFI_GW=$(ip route | awk -v dev="$WIFI_IF" '$1=="default" && $5==dev {print $3; exit}')
+ETH_GW=$(ip route | awk -v dev="$ETH_IF" '$1=="default" && $5==dev {print $3; exit}')
+
+# Só continua se ambas estiverem conectadas
+if [[ -z "$WIFI_IP" || -z "$ETH_IP" || -z "$WIFI_GW" || -z "$ETH_GW" ]]; then
+    exit 0
+fi
+
+# Remove regras antigas
+ip rule del from "$WIFI_IP" table "$WIFI_TABLE" 2>/dev/null || true
+ip rule del from "$ETH_IP" table "$ETH_TABLE" 2>/dev/null || true
+
+# Limpa tabelas
+ip route flush table "$WIFI_TABLE"
+ip route flush table "$ETH_TABLE"
+
+# Descobre as redes conectadas
+WIFI_NET=$(ip route show dev "$WIFI_IF" proto kernel | awk '/src/ {print $1; exit}')
+ETH_NET=$(ip route show dev "$ETH_IF" proto kernel | awk '/src/ {print $1; exit}')
+
+# Reconstrói as tabelas
+ip route add "$WIFI_NET" dev "$WIFI_IF" src "$WIFI_IP" table "$WIFI_TABLE"
+ip route add default via "$WIFI_GW" dev "$WIFI_IF" table "$WIFI_TABLE"
+
+ip route add "$ETH_NET" dev "$ETH_IF" src "$ETH_IP" table "$ETH_TABLE"
+ip route add default via "$ETH_GW" dev "$ETH_IF" table "$ETH_TABLE"
+
+# Recria as regras
+ip rule add from "$WIFI_IP" table "$WIFI_TABLE"
+ip rule add from "$ETH_IP" table "$ETH_TABLE"
+
+# Instala a rota multipath
+ip route replace default scope global \
+    nexthop via "$WIFI_GW" dev "$WIFI_IF" weight 4 \
+    nexthop via "$ETH_GW" dev "$ETH_IF" weight 1

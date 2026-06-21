@@ -1,5 +1,7 @@
-import time
+import signal
 import sys
+import time
+
 from netmux.core.health import get_health
 from netmux.sdwan.controller import reconcile
 
@@ -14,6 +16,11 @@ def print_report():
         print(f"  latency: {r['latency']}")
         print(f"  score:   {r['score']}")
         print("-" * 30)
+
+
+# -----------------------
+# MODOS MANUAIS
+# -----------------------
 
 
 def once():
@@ -31,16 +38,40 @@ def watch():
         print("\nStopped.")
 
 
+# -----------------------
+# DAEMON (systemd)
+# -----------------------
+
+RUNNING = True
+
+
+def handle_reload(_signum, _frame):
+    print("NetMux: soft reload")
+    reconcile()
+
+
+def handle_stop(_signum, _frame):
+    global RUNNING
+    RUNNING = False
+
+
 def daemon():
     print("NetMux daemon started")
 
-    while True:
-        try:
-            reconcile()
-        except Exception as e:
-            print("error:", e)
+    signal.signal(signal.SIGUSR1, handle_reload)
+    signal.signal(signal.SIGTERM, handle_stop)
+    signal.signal(signal.SIGINT, handle_stop)
 
+    while RUNNING:
+        reconcile()
         time.sleep(5)
+
+    print("NetMux stopped")
+
+
+# -----------------------
+# ENTRYPOINT
+# -----------------------
 
 
 def main():

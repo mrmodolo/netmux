@@ -1,6 +1,6 @@
 from netmux.core.network import get_state
-from netmux.probe import ping, TARGETS
 from netmux.core.scoring import score_latency
+from netmux.probe import TARGETS, ping
 
 
 def evaluate_interface(interface):

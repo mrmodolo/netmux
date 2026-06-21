@@ -1,0 +1,9 @@
+#!/bin/bash
+
+IFACE="$1"
+STATE="$2"
+
+logger "NetMux event: $IFACE $STATE"
+
+# só notifica o NetMux (não altera rotas!)
+systemctl kill -s SIGUSR1 netmux
