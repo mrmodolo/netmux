@@ -1,0 +1,29 @@
+import time
+
+
+class Stabilizer:
+    def __init__(self, threshold=15, cooldown=10):
+        self.last_scores = {}
+        self.last_apply = 0
+        self.threshold = threshold
+        self.cooldown = cooldown
+
+    def should_apply(self, new_scores):
+        now = time.time()
+
+        if now - self.last_apply < self.cooldown:
+            return False
+
+        for iface, score in new_scores.items():
+            old = self.last_scores.get(iface)
+
+            if old is None:
+                continue
+
+            if abs(old - score) >= self.threshold:
+                self.last_scores = new_scores
+                self.last_apply = now
+                return True
+
+        self.last_scores = new_scores
+        return False

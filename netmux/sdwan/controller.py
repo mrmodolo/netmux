@@ -1,19 +1,27 @@
 from netmux.core.network import get_gateways_by_interface
 from netmux.core.health import get_health
-from netmux.sdwan.policy import score_to_weight
+from netmux.sdwan.policy import build_score_map, score_to_weight
 from netmux.sdwan.routing import apply_ecmp
+from netmux.sdwan.stabilizer import Stabilizer
+
+stabilizer = Stabilizer()
 
 
 def reconcile():
     health = get_health()
     gateways = get_gateways_by_interface()
 
+    score_map = build_score_map(health)
+
+    if not stabilizer.should_apply(score_map):
+        return  # evita flapping
+
     nexthops = []
 
     for h in health:
         dev = h["interface"]
-
         gw = gateways.get(dev)
+
         if not gw:
             continue
 

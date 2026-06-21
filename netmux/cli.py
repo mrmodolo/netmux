@@ -1,9 +1,12 @@
 import time
 import sys
 from netmux.core.health import get_health
+from netmux.sdwan.controller import reconcile
 
 
-def print_report(report):
+def print_report():
+    report = get_health()
+
     print("\nNetMux - Link Health\n")
 
     for r in report:
@@ -13,26 +16,41 @@ def print_report(report):
         print("-" * 30)
 
 
-def main():
-    mode = "watch"
+def once():
+    print_report()
+    reconcile()
 
-    if len(sys.argv) > 1:
-        mode = sys.argv[1]
 
-    if mode == "once":
-        print_report(get_health())
-        return
-
-    print("NetMux Health Monitor (watch mode)\n")
-
+def watch():
     try:
         while True:
-            report = get_health()
-
-            print("\033c", end="")  # limpa tela
-            print_report(report)
-
+            print("\033c", end="")
+            print_report()
             time.sleep(2)
-
     except KeyboardInterrupt:
-        print("\nNetMux stopped.")
+        print("\nStopped.")
+
+
+def daemon():
+    print("NetMux daemon started")
+
+    while True:
+        try:
+            reconcile()
+        except Exception as e:
+            print("error:", e)
+
+        time.sleep(5)
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "once"
+
+    if mode == "once":
+        once()
+    elif mode == "watch":
+        watch()
+    elif mode == "daemon":
+        daemon()
+    else:
+        print("Usage: netmux [once|watch|daemon]")

@@ -1,6 +1,10 @@
 from netmux.core.health import get_health
 
 
+def build_score_map(health):
+    return {h["interface"]: h["score"] for h in health}
+
+
 def score_to_weight(score):
     if score >= 90:
         return 4
