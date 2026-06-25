@@ -30,6 +30,15 @@ ignore = [
 quote-style = "double"
 
 # -------------------------
+# PYRIGHT / BASEDPYRIGHT
+# -------------------------
+[tool.pyright]
+reportUnusedParameter = false
+
+[tool.basedpyright]
+reportUnusedParameter = false
+
+# -------------------------
 # MYPI
 # -------------------------
 [tool.mypy]
