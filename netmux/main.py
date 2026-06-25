@@ -3,7 +3,7 @@ import time
 from netmux.sdwan.controller import reconcile
 
 
-def main():
+def main() -> None:
     print("NetMux SD-WAN v0.3 active")
     while True:
         try:

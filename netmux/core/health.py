@@ -1,11 +1,19 @@
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
+from typing import TypedDict
+
 from netmux.core.network import get_state
 from netmux.core.scoring import score_latency
 from netmux.probe import TARGETS, ping
 
 
-def evaluate_interface(interface):
-    results = []
+class InterfaceHealth(TypedDict):
+    interface: str
+    latency: float | None
+    score: int
+
+
+def evaluate_interface(interface: str) -> InterfaceHealth:
+    results: list[float] = []
 
     for target in TARGETS:
         rtt = ping(interface, target)
@@ -24,20 +32,20 @@ def evaluate_interface(interface):
     }
 
 
-def get_health():
+def get_health() -> list[InterfaceHealth]:
     state = get_state()
     interfaces = state["interfaces"]
 
-    jobs = []
+    jobs: list[tuple[str, str]] = []
     for iface in interfaces:
         for target in TARGETS:
             jobs.append((iface, target))
 
-    results_map = {iface: [] for iface in interfaces}
+    results_map: dict[str, list[float]] = {iface: [] for iface in interfaces}
 
     if jobs:
         with ThreadPoolExecutor(max_workers=len(jobs)) as executor:
-            futures = {
+            futures: dict[Future[float | None], str] = {
                 executor.submit(ping, iface, target): iface
                 for iface, target in jobs
             }
@@ -50,7 +58,7 @@ def get_health():
                 except Exception:
                     pass
 
-    report = []
+    report: list[InterfaceHealth] = []
     for iface in interfaces:
         results = results_map[iface]
         if not results:

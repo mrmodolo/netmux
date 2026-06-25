@@ -1,20 +1,22 @@
 import subprocess
+from typing import TypedDict
 
 
-def run(cmd):
+class NexthopEntry(TypedDict):
+    dev: str
+    gateway: str
+    weight: int
+
+
+class DefaultRoute(TypedDict):
+    nexthops: list[NexthopEntry]
+
+
+def run(cmd: list[str]) -> str:
     return subprocess.check_output(cmd, text=True)
 
 
-def apply_ecmp(default_route):
-    """
-    default_route = {
-        "nexthops": [
-            {"dev": "wlp2s0", "gateway": "192.168.86.1", "weight": 4},
-            {"dev": "enp1s0", "gateway": "192.168.2.1", "weight": 1}
-        ]
-    }
-    """
-
+def apply_ecmp(default_route: DefaultRoute) -> None:
     cmd = ["ip", "route", "replace", "default"]
 
     for nh in default_route["nexthops"]:

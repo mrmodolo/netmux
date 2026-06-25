@@ -1,12 +1,14 @@
+import os
 import signal
 import sys
 import time
+from types import FrameType
 
 from netmux.core.health import get_health
 from netmux.sdwan.controller import reconcile
 
 
-def print_report():
+def print_report() -> None:
     report = get_health()
 
     print("\nNetMux - Link Health\n")
@@ -23,7 +25,7 @@ def print_report():
 # -----------------------
 
 
-def once():
+def once() -> None:
     print_report()
     try:
         reconcile()
@@ -33,7 +35,7 @@ def once():
         sys.exit(1)
 
 
-def watch():
+def watch() -> None:
     try:
         while True:
             print("\033c", end="")
@@ -50,7 +52,7 @@ def watch():
 RUNNING = True
 
 
-def handle_reload(_signum, _frame):
+def handle_reload(_signum: int, _frame: FrameType | None) -> None:
     print("NetMux: soft reload")
     try:
         reconcile()
@@ -58,25 +60,20 @@ def handle_reload(_signum, _frame):
         print(f"Erro ao reconciliar durante o reload: {e}", file=sys.stderr)
 
 
-def handle_stop(_signum, _frame):
+def handle_stop(_signum: int, _frame: FrameType | None) -> None:
     global RUNNING
     RUNNING = False
 
 
-def daemon():
+def daemon() -> None:
     print("NetMux daemon started")
 
     signal.signal(signal.SIGUSR1, handle_reload)
     signal.signal(signal.SIGTERM, handle_stop)
     signal.signal(signal.SIGINT, handle_stop)
 
-    # Verifica permissões de root na inicialização
-    try:
-        import os
-        if hasattr(os, "geteuid") and os.geteuid() != 0:
-            print("Aviso: O daemon pode precisar de privilégios de root (sudo) para alterar rotas.", file=sys.stderr)
-    except Exception:
-        pass
+    if hasattr(os, "geteuid") and os.geteuid() != 0:
+        print("Aviso: O daemon pode precisar de privilégios de root (sudo) para alterar rotas.", file=sys.stderr)
 
     while RUNNING:
         try:
@@ -93,7 +90,7 @@ def daemon():
 # -----------------------
 
 
-def main():
+def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "once"
 
     if mode == "once":

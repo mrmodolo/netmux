@@ -1,4 +1,4 @@
-def score_latency(latency):
+def score_latency(latency: float | None) -> int:
     if latency is None:
         return 0
 

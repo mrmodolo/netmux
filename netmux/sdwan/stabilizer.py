@@ -2,13 +2,13 @@ import time
 
 
 class Stabilizer:
-    def __init__(self, threshold=15, cooldown=10):
-        self.last_scores = {}
-        self.last_apply = 0
+    def __init__(self, threshold: int = 15, cooldown: int = 10) -> None:
+        self.last_scores: dict[str, int] = {}
+        self.last_apply: float = 0
         self.threshold = threshold
         self.cooldown = cooldown
 
-    def should_apply(self, new_scores):
+    def should_apply(self, new_scores: dict[str, int]) -> bool:
         now = time.time()
 
         if not self.last_scores:
